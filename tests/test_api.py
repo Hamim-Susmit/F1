@@ -64,3 +64,18 @@ def test_driver_endpoints_require_api_key(tmp_path, monkeypatch) -> None:
 
     assert missing_key_resp.status_code == 401
     assert invalid_key_resp.status_code == 401
+
+
+def test_upcoming_uses_calendar(tmp_path, monkeypatch):
+    from datetime import date
+    from f1_schema import races
+    url = setup_test_db(tmp_path)
+    monkeypatch.setenv("DATABASE_URL", url)
+    monkeypatch.setenv("API_KEY", "test-key")
+    with sa.create_engine(url).begin() as conn:
+        for year in (2001, 2099):
+            conn.execute(races.insert().values(race_id=year, season=year, round=1,
+                race_name="Fixture", circuit_name="Track", race_date=date(year, 1, 1)))
+    response = TestClient(app).get("/races/upcoming", headers={"X-API-Key":"test-key"})
+    assert response.status_code == 200
+    assert response.json() == {"races":[{"race_id":2099,"date":"2099-01-01","circuit":"Track"}]}
