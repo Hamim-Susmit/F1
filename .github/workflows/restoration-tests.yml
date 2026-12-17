@@ -1,9 +1,10 @@
 name: Restoration validation
 on:
-  push:
-    branches: ['restoration/**']
   pull_request:
     branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
