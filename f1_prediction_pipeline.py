@@ -9,9 +9,7 @@ from typing import Any, Dict, List
 import joblib
 import numpy as np
 import pandas as pd
-import shap
 import sqlalchemy as sa
-from tensorflow import keras
 from scipy.stats import spearmanr
 from sklearn.metrics import accuracy_score, brier_score_loss
 from scipy.stats import ks_2samp
@@ -90,6 +88,7 @@ class F1RacePredictor:
         path = os.path.join(self.model_dir, filename)
         if not os.path.exists(path):
             raise FileNotFoundError(f"Model file not found: {path}")
+        from tensorflow import keras
         return keras.models.load_model(path)
 
     def set_weather_scenario(self, scenario: str | None) -> None:
@@ -378,6 +377,7 @@ class F1RacePredictor:
         return model_agreement / model_agreement.max() * 100
 
     def explain_predictions(self, features: pd.DataFrame, drivers: List[Dict[str, Any]]) -> List[str]:
+        import shap
         explainer = shap.TreeExplainer(self.models["xgb_position"])
         shap_values = explainer.shap_values(features)
         explanations = []

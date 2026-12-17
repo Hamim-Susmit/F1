@@ -15,19 +15,7 @@ from sqlalchemy.engine import Engine
 from tqdm import tqdm
 
 from f1_schema import (
-    circuit_characteristics,
-    circuit_history,
-    circuits,
-    driver_features,
-    drivers,
-    lap_times,
-    metadata,
-    sa.Column("lap_id", sa.Integer, primary_key=True),
-    sa.Column("race_id", sa.Integer, sa.ForeignKey("races.race_id"), nullable=False),
-    sa.Column("driver_id", sa.Integer, sa.ForeignKey("drivers.driver_id"), nullable=False),
-    sa.Column("lap_number", sa.Integer, nullable=False),
-    sa.Column("lap_time", sa.Float),
-    sa.Column("tire_compound", sa.String),
+    metadata, races, drivers, teams, race_results, qualifying_results, lap_times, pit_stops, race_weather, race_weather_forecasts, circuits, circuit_characteristics, circuit_history, driver_features, team_features, situational_features
 )
 
 

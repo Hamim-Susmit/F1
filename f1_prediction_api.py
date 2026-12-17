@@ -150,17 +150,19 @@ async def predict_race(request: PredictionRequest) -> RacePrediction:
         prediction_requests.labels(race=str(request.race_id), status="error").inc()
         prediction_latency.observe(time.time() - start_time)
         logger.exception("Prediction failed", extra={"race_id": request.race_id})
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        raise HTTPException(status_code=500, detail="Prediction failed. Check the model and data configuration.") from exc
 
 
 @app.get("/races/upcoming", dependencies=[Depends(verify_api_key)])
 async def get_upcoming_races() -> Dict[str, Any]:
-    return {
-        "races": [
-            {"race_id": 202601, "date": "2026-03-06", "circuit": "Albert Park"},
-            {"race_id": 202602, "date": "2026-03-13", "circuit": "Shanghai"},
-        ]
-    }
+    from datetime import datetime, timezone
+    from f1_schema import races
+    query = (sa.select(races.c.race_id, races.c.race_date.label("date"),
+                       races.c.circuit_name.label("circuit"))
+             .where(races.c.race_date >= datetime.now(timezone.utc).date())
+             .order_by(races.c.race_date, races.c.race_id))
+    with get_engine().connect() as conn:
+        return {"races": [dict(row) for row in conn.execute(query).mappings()]}
 
 
 @app.get("/model/performance", dependencies=[Depends(verify_api_key)])
