@@ -1,0 +1,22 @@
+name: Restoration validation
+on:
+  push:
+    branches: ['restoration/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install requests==2.32.3 pytest==8.2.1
+      - run: python -m pytest -q tests/test_weather_restoration.py
