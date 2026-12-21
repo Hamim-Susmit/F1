@@ -4,9 +4,18 @@
 This repository contains the data ingestion, model training, prediction API, and dashboard
 for the F1 2026 prediction system.
 
+## Test the API locally
+
+Use Python 3.11 in a fresh virtual environment. The tests use temporary SQLite data and mocked weather responses. They cover API behavior, feature extraction and input handling. They do not validate season predictions or deployment.
+
+```bash
+python -m pip install -r requirements-api-test.txt
+python -m pytest -q tests
+```
+
 ## Installation
 ```bash
-./setup.sh
+bash setup.sh
 ```
 
 Or install directly:
@@ -19,7 +28,9 @@ pip install -r requirements.txt
    ```bash
    cp .env.example .env
    ```
-2. Start the services:
+2. Set `DB_PASSWORD` and `API_KEY` in `.env` before starting the services. The API skips key checks when the key is empty. Predictions require populated database tables and trained model files in `models/`.
+
+   Start the services:
    ```bash
    docker-compose up --build
    ```
