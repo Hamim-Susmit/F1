@@ -39,9 +39,11 @@ SELECT * FROM race_lab.form_guide ORDER BY raced_on DESC, team_rank;
 
 ## 2027 race weekend
 
+The [scheduled clock](../archive/README.md#automatic-race-log) is the default. The procedure below is an independent manual fallback.
+
 1. After qualifying, run `python -m backtest.season prepare 1` for round one. Review grid-01.csv against the official final grid. Supply unique grid ranks 1 through N after penalties and pit-lane starts. Correct any changed drivers, verify team IDs, UTC start and circuit ID. The template leaves grid blank deliberately. Missing qualifying ranks fall back to grid.
 2. Before lights out, use the confirmed values in `python -m backtest.season freeze grid-01.csv "$START_UTC" 1 "$CIRCUIT_ID"`. START_UTC must include date, time and UTC offset. Commit forecasts/2027-01.json before the race for an independently visible timestamp. Local clocks and files alone cannot prove when a pick was made.
 3. After classification, run `python -m backtest.season score forecasts/2027-01.json`. This refreshes Jolpica results, checks the field, and writes a separate score file. Preserve both files. A changed field requires explicit reconciliation. Do not replace an earlier pick with a hindsight prediction.
 4. Repeat in round order. The model trains through 2026. Scored races update rolling form. A missed round blocks the next freeze until its history is reconciled. Forecasts and scores are separate from the historical dashboard.
 
-No upcoming calendar, line-up or race result is assumed. The feed adapters depend on continued API availability. A two-round offline rehearsal exercises the log. The first live event remains unverified.
+The manual path requires a confirmed start time and grid. The feed adapters depend on continued API availability. A two-round offline rehearsal exercises the log. The first live event remains unverified.

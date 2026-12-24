@@ -18,3 +18,4 @@ build/
 
 .race-cache/
 backtest/*.tmp
+*.sqlite

@@ -21,4 +21,10 @@ with sync_playwright() as pw:
     assert page.locator("[data-date]").count() == 71
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
+    page.goto(Path("docs/seasons.html").resolve().as_uri())
+    assert page.locator("#bars button").count() == 76
+    page.select_option("#mode","lap_gain")
+    page.select_option("#year","1951")
+    assert "Training ended in 1950" in page.inner_text("#scores")
+    assert not errors, errors
     browser.close()

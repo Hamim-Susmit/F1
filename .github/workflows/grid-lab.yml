@@ -30,7 +30,11 @@ jobs:
       - if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python -m backtest.ingest
       - run: python -m backtest.run
-      - run: python -m unittest backtest.test_lab
+      - run: python -m backtest.history "$RUNNER_TEMP/history.sqlite"
+      - run: python -m backtest.eras "$RUNNER_TEMP/history.sqlite"
+      - run: python -m backtest.trends
+      - run: python -m unittest backtest.test_lab backtest.test_archive
+      - run: git diff --exit-code --stat -- archive/yearly.csv archive/annual-picks.csv archive/events.csv archive/intervals.csv
       - run: python -m pip install playwright==1.56.0
       - run: python -m backtest.browser_check
       - run: python -m backtest.load
@@ -40,6 +44,9 @@ jobs:
           name: grid-lab
           path: |
             docs/index.html
+            docs/seasons.html
+            archive/yearly.csv
+            archive/intervals.csv
             backtest/*.csv
             backtest/metrics.json
       - name: Flag source revisions for review
