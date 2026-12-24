@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid Lab · Race replay</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1200px;padding:3vw;background:#091321;color:#eef4ff;font:15px/1.5 system-ui}header,nav,.flex{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+strong,.accent{color:#68ebcc}header{letter-spacing:2px;font-size:13px;font-weight:800;border-bottom:1px solid #30405b;padding-bottom:16px}h1{font-size:clamp(32px,5vw,62px);line-height:1.05;letter-spacing:-.04em;margin-bottom:12px}h2{font-size:20px;margin:0 0 12px}p,small,th,label{color:#b1c3da}button,select{background:#182b43;color:white;border:1px solid #3a526f;border-radius:6px;padding:10px;font:inherit}button{cursor:pointer}button:hover,button.active{background:#68ebcc;color:#091321}nav{justify-content:start;margin:24px 0}.cards,.pair{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}.box{padding:18px;border:1px solid #263950;background:#101e31;border-radius:12px;margin:6px 0;min-width:0}.big{font-size:30px;font-weight:700;display:block;font-variant-numeric:tabular-nums}.bar{height:9px;background:#68ebcc;border-radius:2px;margin:5px 0 12px}.bad{background:#ff9972}.muted{background:#8ba6cc}.scroll{overflow:auto}table{width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;border-collapse:collapse;text-align:right}td,th{padding:9px;border-bottom:1px solid #293d56}td:first-child,th:first-child{text-align:left}tr:hover{background:#1a304b}input{accent-color:#68ebcc;width:min(300px,80%)}footer{margin-top:18px;color:#8ea5c3}a{color:#68ebcc}
+</style>
+<header><strong>GRID / LAB</strong> F1 · HISTORICAL RESEARCH <span>2023 — 2026</span></header>
+<h1>When does the grid get it wrong?</h1>
+<p>Test four forecasts against the finish order. Each season starts with a model trained only on earlier years.</p>
+<nav><button id="overview" class="active">Season evidence</button><button id="play">Blind race replay</button><label>Season <select id="season"><option>2026</option><option>2025</option><option>2024</option><option value="all">All tests</option></select></label></nav>
+<main id="view"></main>
+<footer>Independent research · Jolpica results and qualifying · OpenF1 qualifying weather · <a href="https://github.com/Hamim-Susmit/F1">Methods &amp; data</a></footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id), fmt=(v,n=3)=>Number(v).toFixed(n), pct=v=>fmt(v*100,1)+'%', mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const nameOf=s=>s.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()).replace(/[&<>"']/g,'');
+const table=(headers,rows)=>'<div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const bar=(label,value,width,style='')=>'<div class="flex"><span>'+label+'</span><b>'+value+'</b></div><div class="bar '+style+'" style="width:'+Math.min(100,width)+'%"></div>';
+const card=(label,v,note)=>'<div class="box"><small>'+label+'</small><span class="big">'+v+'</span><small>'+note+'</small></div>';
+let mode='overview',date,shown=false,weight=50;
+function render(){
+ const key=$('season').value,m=data.metrics[key],a=m.mae,rows=data.rows.filter(r=>key==='all'||r.year==key),dates=[...new Set(rows.map(r=>r.date))];
+ for(const id of ['overview','play'])$(id).classList.toggle('active',mode===id);
+ if(mode==='overview'){
+ const bins=[0,.1,.25,.5,.75,1.01],cal=[];
+ for(let i=1;i<bins.length;i++){
+ let group=rows.filter(r=>r.model_podium>=bins[i-1]&&r.model_podium<bins[i]);
+ if(group.length)cal.push([pct(mean(group.map(r=>r.model_podium))),pct(mean(group.map(r=>+(r.finish<=3)))),group.length]);
+ }
+ $('view').innerHTML='<div class="cards">'+card('Test races',m.races,m.entries+' driver entries')+card('Full model MAE',fmt(a.model),'Grid '+fmt(a.baseline)+' · lower is better')+card('Grid minus model',fmt(m.gain),'95% interval ['+m.ci.map(x=>fmt(x)).join(', ')+']')+card('Model wins',m.wins+' / '+m.races,m.ties+' ties · '+(m.races-m.wins-m.ties)+' losses')+'</div>'+
+ '<div class="pair"><section class="box"><h2>Average positions missed</h2>'+['baseline','form','model','adaptive'].map((k,i)=>bar(['Grid order','Recent form + grid & qualifying','Full model','Adaptive blend'][i],fmt(a[k]),a[k]*24,k==='model'?'':'muted')).join('')+'<p>Each race has equal weight. The blend learns from up to ten prior races. A gain interval spanning zero leaves the advantage uncertain.</p></section>'+
+ '<section class="box"><h2>What helped the full model?</h2>'+Object.keys(a).filter(k=>k.startsWith('omit_')).sort((x,y)=>a[y]-a[x]).map(k=>bar(nameOf(k.slice(5)),fmt(a[k]-a.model),Math.abs(a[k]-a.model)*650,a[k]<a.model?'bad':'')).join('')+'<small>Change in error after removing each feature group and retraining. Orange means removal helped.</small></section></div>'+
+ '<div class="pair"><section class="box"><h2>Podium calibration</h2>'+table(['Mean forecast','Observed','Entries'],cal)+'<p>Grouped by model probability. Brier score (lower is better) · model '+fmt(m.brier.model,4)+' / grid replay '+fmt(m.brier.baseline,4)+'.</p><p>The central 80% simulation band covered '+pct(m.coverage)+' of results.</p></section>'+
+ '<section class="box"><h2>Race by race</h2><small>Positive gain favors the model. Select a race to inspect it.</small><div style="max-height:345px;overflow:auto">'+table(['Circuit','Grid MAE','Model','Gain'],dates.map(d=>{
+ const g=rows.filter(r=>r.date===d),err=k=>mean(g.map(r=>Math.abs(r[k]-r.finish)));
+ return ['<button data-date="'+d+'">'+d.slice(0,4)+' · '+nameOf(g[0].circuit)+'</button>',fmt(err('baseline'),2),fmt(err('model'),2),fmt(err('baseline')-err('model'),2)]
+ }))+'</div></section></div>';
+ document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{date=b.dataset.date;mode='play';shown=false;render()});return;
+ }
+ if(!dates.includes(date))date=dates.at(-1);
+ const g=rows.filter(r=>r.date===date),first=g[0],order=g.slice().sort((a,b)=>((100-weight)*(a.baseline-b.baseline)+weight*(a.model-b.model))||a.baseline-b.baseline);
+ const personal=r=>order.indexOf(r)+1;
+ $('view').innerHTML='<section class="box"><div class="flex"><select id="race" aria-label="Race">'+dates.map(d=>'<option '+(d===date?'selected':'')+' value="'+d+'">'+d+' · '+nameOf(rows.find(r=>r.date===d).circuit)+'</option>').join('')+'</select><span>Qualifying · '+first.temp+' °C track · '+(first.wet?'rain recorded':'no rain recorded')+'</span></div>'+
+ '<p>Combine grid and model ranks, then lock your pick. Ties favor grid order. Podium and range always refer to the full model.</p><div class="flex"><label>Model weight <b>'+weight+'%</b> <input type="range" id="mix" step="25" value="'+weight+'" '+(shown?'disabled':'')+'></label><button class="active" id="reveal">'+(shown?'Reset replay':'Reveal finish')+'</button></div>'+
+ (shown?'<p><strong>Your MAE '+fmt(mean(g.map(r=>Math.abs(personal(r)-r.finish))))+'</strong> · Grid '+fmt(mean(g.map(r=>Math.abs(r.baseline-r.finish))))+' · Full model '+fmt(mean(g.map(r=>Math.abs(r.model-r.finish))))+'</p>':'')+
+ table(['Driver','Team','Qual.','Grid','Model','Podium','80% band','Your rank',...(shown?['Finish','Status']:[])],order.map(r=>[nameOf(r.driver),nameOf(r.team),r.qualifying??'—',r.grid||'Pit',r.model,pct(r.model_podium),r.low+'–'+r.high,personal(r),...(shown?[r.finish,nameOf(r.status)]:[])]))+'</section>';
+ $('race').onchange=e=>{date=e.target.value;shown=false;render()};$('mix').onchange=e=>{weight=+e.target.value;render();$('mix').focus()};$('reveal').onclick=()=>{shown=!shown;render()};
+}
+for(const id of ['overview','play'])$(id).onclick=()=>{mode=id;shown=false;render()};
+$('season').onchange=()=>{date=null;shown=false;render()};render();
+</script></html>
