@@ -29,8 +29,14 @@ jobs:
       - run: python -m pip install -r backtest/requirements.txt
       - if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python -m backtest.ingest
-      - run: python -m backtest.run
       - run: python -m backtest.history "$RUNNER_TEMP/history.sqlite"
+      - name: Reconcile source counts and exercise PostgreSQL revisions
+        run: |
+          python -m unittest engineering.test_phase1
+          python -m engineering.validate "$RUNNER_TEMP/history.sqlite" --postgres --output "$RUNNER_TEMP/replay.json"
+          diff -u engineering/replay.json "$RUNNER_TEMP/replay.json"
+          diff -u engineering/unresolved.csv "$RUNNER_TEMP/unresolved.csv"
+      - run: python -m backtest.run
       - run: python -m backtest.eras "$RUNNER_TEMP/history.sqlite"
       - run: python -m backtest.trends
       - run: python -m pitlab.report "$RUNNER_TEMP/history.sqlite"
@@ -48,6 +54,8 @@ jobs:
         with:
           name: grid-lab
           path: |
+            engineering/replay.json
+            engineering/unresolved.csv
             docs/index.html
             docs/seasons.html
             docs/stops.html

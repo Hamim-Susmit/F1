@@ -1,0 +1,36 @@
+[
+  {
+    "id": "B05",
+    "kind": "regulation",
+    "url": "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_b_sporting_-_iss_05_-_2026-02-27.pdf",
+    "sha256": "9892f0cfe37120676b9b29727326e80efd123ea861e05d14485257e507a83dee",
+    "issued": null,
+    "published": null,
+    "retrieved": "2026-12-24T08:50:37.471053+00:00",
+    "approval": "2026-02-27",
+    "section": "Sporting B",
+    "issue": 5
+  },
+  {
+    "id": "31",
+    "kind": "directive",
+    "url": "https://www.fia.com/system/files/decision-document/2026_abu_dhabi_grand_prix_-_race_directors_competition_notes_v2.pdf",
+    "sha256": "76732484056d5ddaef21389f1f6e001dbc9f3b6d3f40739897c8c0da8b03f6c1",
+    "issued": "2026-12-05T12:35:00+04:00",
+    "published": null,
+    "retrieved": "2026-12-24T08:50:23.477731+00:00",
+    "revision": 2
+  },
+  {
+    "id": "49",
+    "kind": "penalty",
+    "url": "https://www.fia.com/system/files/decision-document/2026_abu_dhabi_grand_prix_-_infringement_-_car_10_-_causing_a_collision_with_car_41.pdf",
+    "sha256": "1a95fa27384c30b674a4d3da7902f9c90c8dd190df5c94b07dc06dc9d016ea86",
+    "issued": "2026-12-06T17:35:00+04:00",
+    "published": null,
+    "retrieved": "2026-12-24T08:50:23.091758+00:00",
+    "car": 10,
+    "seconds": 5,
+    "incident": "2026-12-06T17:04:00+04:00"
+  }
+]

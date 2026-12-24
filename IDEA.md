@@ -2,7 +2,7 @@
 
 **Goal** — Find out which information improves F1 forecasts, when it becomes useful and how often the system can deliver a prediction before the start.
 
-**Next task** — Build the Phase 1 event and driver crosswalk. Replay the 2026 Abu Dhabi weekend with each provider unavailable in turn. Keep the comparison report even if the fallback fails.
+**Next task** — Phase 2. Compare driver and team metrics across a wet race, a dry race and a Sprint. Keep the [Phase 1 replay and provider limitations](engineering/README.md) as the reference.
 
 This plan starts from [the December 2026 implementation](https://github.com/Hamim-Susmit/F1/tree/5b2b5f6853c4f69ad1205ee9a0972ed9d224ff4a). Checked items link to existing evidence. Open items are proposals. When a test fails, record the failure and keep its task open. A research question can close with a negative result.
 
@@ -24,10 +24,12 @@ Work through 1–4 in order. Start infrastructure testing alongside Phase 1. Kee
 ## Phase 1 — Data engineering
 
 - [x] Preserve [F1DB and Jolpica snapshots](archive/README.md), [OpenF1 context](pitlab/snapshot.py) and a [PostgreSQL race mart](backtest/warehouse.sql).
-- [ ] Map source IDs to season, event, session, driver, team and circuit layout. Handle substitutions, team renames, shared drives, calendar revisions and UTC date changes. Keep race and Sprint identities separate.
-- [ ] Add FastF1 lap, sector and tyre inputs, Open-Meteo historical weather and archived forecasts, and FIA publications for regulations, penalties and directives. Record access terms, units, observation time, publication time and retrieval time.
-- [ ] Retain immutable raw responses, typed cleaned tables and versioned analytical views. Load incrementally. Check unique keys, missing values, valid ranges, units and schema changes. Quarantine conflicts with their source records.
-- [ ] Define precedence and fallback by field. Flag feeds with a shared upstream source. Preserve corrections as new versions. Expand PostgreSQL to sessions, laps, stints, stops, weather, race control, penalties and forecast versions.
+- [x] Map source IDs to season, event, session, driver, team and circuit layout. Handle substitutions, team renames, shared drives, calendar revisions and UTC date changes. Keep race and Sprint identities separate.
+- [x] Add FastF1 lap, sector and tyre inputs, Open-Meteo historical weather and archived forecasts, and FIA publications for regulations, penalties and directives. Record access terms, units, observation time, publication time and retrieval time.
+- [x] Retain immutable raw responses, typed cleaned tables and versioned analytical views. Load incrementally. Check unique keys, missing values, valid ranges, units and schema changes. Quarantine conflicts with their source records.
+- [x] Define precedence and fallback by field. Flag feeds with a shared upstream source. Preserve corrections as new versions. Expand PostgreSQL to sessions, laps, stints, stops, weather, race control, penalties and forecast versions.
+
+**Acceptance evidence** — [Weekend replay](engineering/replay.json) · [Identity exceptions](engineering/unresolved.csv) · [SQL checks](engineering/validate.py). FastF1 timing was unavailable in the reference run. The fallback and adapter tests are separate from live verification.
 
 **Pass when** replaying identical inputs twice produces identical counts and checksums. A corrected record adds a traceable revision. Simulated outages, duplicates, partial grids and conflicting timestamps produce an explicit fallback or withheld forecast. Compare per-session counts and key totals between raw data, Python and SQL. Require zero unexplained differences for released events.
 
@@ -142,6 +144,7 @@ For each milestone, append a row with the evidence before checking the box. Use 
 
 | Date | Phase | Scope and version | Expected check | Observed result | Decision and evidence |
 |---|---|---|---|---|---|
+| 2026-12-24 | 1 | Abu Dhabi 2026 · [4d83760f](engineering/replay.json) | Repeat loads, source outages, revisions and totals | 5 sessions, 3,026 lap rows. FastF1 returned no laps. | [Use OpenF1 timing and retain historical exceptions](engineering/README.md). |
 | 2026-12-24 | 2 | [Pit study baseline](https://github.com/Hamim-Susmit/F1/pull/24) | Retain every visit and distinguish comparison coverage | 13,303 visits, 6,792 matched Grand Prix stops | [Passed rebuild](https://github.com/Hamim-Susmit/F1/actions/runs/51547473828). Observational results only. |
 
 ### Local verification
