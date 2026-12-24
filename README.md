@@ -10,6 +10,16 @@ Save the explorer as HTML to use it offline. Select a year and switch between ov
 - **2026** · Grid MAE was 3.369 positions. The richer model scored 3.108, a gain of 0.261 positions per entry (95% paired interval 0.015 to 0.562). Adding lap features alone contributed 0.036 positions, with an interval spanning zero.
 - **2027 onward** · A scheduled workflow checks for Grands Prix and Sprints, records pre-race forecasts, and scores them after results arrive. Publication depends on data and runner availability. No 2027 predictions have been scored yet.
 
+## What changed after a pit stop?
+
+[Interactive pit stop explorer](https://raw.githubusercontent.com/Hamim-Susmit/F1/main/docs/stops.html) · [Methods and source coverage](pitlab/README.md) · [Team and driver comparisons](pitlab/summary.csv) · [Adjusted estimates](pitlab/factors.csv)
+
+Across 6,792 matched Grand Prix stops from 2011–2026, drivers gained a median **1.069 seconds per lap** relative to nearby rivals who stayed out. By the end of the fifth lap after the stop they still carried a median **16.59-second cost** relative to continuing at their prior pace difference. The median change was two places lost. These are short-term comparisons. Later stops by rivals can change the result.
+
+In the 2026 Abu Dhabi replay, car 3 switched from soft to medium on lap 14. Its 2.50 seconds stationary and 21.46 seconds in the lane were different from its estimated 16.36-second cost after six laps. It improved by 0.93 seconds per lap relative to two rivals but fell from P2 to P5 over that window.
+
+Open the HTML locally. The explorer retains all 13,303 visits including 174 in Sprints. It labels missing data and separates measured changes from statistical associations. The race clock also analyzes new stops after classification when timing data is available.
+
 ## Separate modern replay · 2023–2026
 
 **When should you trust the starting grid?** I tested four ways to rank a field across 71 Grands Prix. A model using recent form beat the grid in 2026, but lost to it in both earlier test seasons. The 2027 experiment records picks before each race so we can see whether that advantage lasts.
