@@ -1,6 +1,6 @@
 # Grid Lab · Formula 1 forecasting
 
-[Eight-phase roadmap and validation checklist](IDEA.md) · [Phase 1 data engineering and outage report](engineering/README.md)
+[Eight-phase roadmap and validation checklist](IDEA.md) · [Phase 1 data engineering and outage report](engineering/README.md) · [Phase 2 driver and constructor comparisons](intelligence/README.md)
 
 **Does more data make a better race prediction?** Grid Lab preserves 77 seasons of Formula 1 records and tests that question one year at a time.
 
