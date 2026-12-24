@@ -21,7 +21,19 @@ Mean absolute error in finishing positions, averaged equally across races. Lower
 - **Uncertainty** · Across all tests the full model gained 0.016 positions per driver. The paired 95% race bootstrap interval runs from −0.125 to +0.163. The evidence leaves room for either method to win.
 - **Podiums** · Replaying historical shocks on top of the grid produced a better overall Brier score (0.0666) than using full-model scores (0.0746). Lower means better probability forecasts.
 - **Feature audit** · Removing driver form improved full-model error in all three seasons. Constructor changes, retirements and correlated features complicate interpretation. This is a hypothesis for future testing.
-- **2027** · No live results yet. The blend was designed after examining earlier races. Its pooled score is exploratory. The prospective log tracks grid, form and full-model picks separately.
+- **2027** · No live results yet. The blend was designed after examining earlier races. Its pooled score is exploratory. The prospective log tracks all four methods separately.
+
+### How much did one race matter?
+
+At Interlagos on 8 November 2026 the grid missed by 5.455 places and the full model by 3.273. That single race accounts for **73% of the net 2026 improvement**. With it excluded, the advantage falls from 0.130 to 0.037 positions. In Miami the same model lost by 0.818 positions. Use the replay to inspect both fields. This sensitivity check keeps the original trained models and removes one race only from scoring.
+
+| Comparison against grid | Mean gain | Paired 95% interval |
+|---|---:|---:|
+| 2026 form | +0.186 | −0.059 to +0.458 |
+| 2026 full | +0.130 | −0.103 to +0.395 |
+| All tests, adaptive | +0.049 | −0.029 to +0.133 |
+
+The intervals use the same race bootstrap as the dashboard. All include zero. Keep grid order as the benchmark for the next season.
 
 ## Reproduce the study
 

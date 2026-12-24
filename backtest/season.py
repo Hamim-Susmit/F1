@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from .ingest import SOURCE, entries, sessions, weather, CACHE
-from .run import FEATURES, features, predict, ranks, replay, shocks
+from .run import adapt, FEATURES, features, predict, ranks, replay, shocks
 
 LOG = Path("forecasts")
 FIELDS = "driver team grid qualifying temp wet".split()
@@ -50,11 +50,18 @@ def freeze(grid, start, rnd, circuit, now, root=LOG):
         raise ValueError("Check field, qualifying and qualifying weather")
     history = pd.read_csv(SOURCE)
     prior = []
+    previous = [pd.read_csv(SOURCE.with_name("predictions.csv"))]
     for i in range(1, rnd):
         scored = json.loads((root / f"2027-{i:02}-score.json").read_text())
         if scored["date"] >= start.date().isoformat():
             raise ValueError("Invalid race chronology")
         prior.extend(scored["history"])
+        earlier = root / f"2027-{i:02}.json"
+        if hashlib.sha256(earlier.read_bytes()).hexdigest() != scored["forecast_sha256"]:
+            raise ValueError("Earlier forecast has changed")
+        picks = pd.DataFrame(json.loads(earlier.read_text())["predictions"])
+        results = pd.DataFrame(scored["history"])[["driver", "finish", "date"]]
+        previous.append(picks.merge(results, on="driver").rename(columns={"grid": "baseline"}))
     event = grid.assign(year=2027, rnd=rnd, date=start.date().isoformat(), circuit=circuit,
                         finish=np.nan, status="Pending")
     data = features(pd.concat([history, pd.DataFrame(prior), event], ignore_index=True))
@@ -65,6 +72,14 @@ def freeze(grid, start, rnd, circuit, now, root=LOG):
     result = test[FIELDS].copy()
     result["model"] = ranks(scores)
     result["form"] = ranks(predict(train, test, FEATURES[:4]))
+    # The placeholder finish enters history only after this round's blend is chosen.
+    previous.append(result.rename(columns={"grid":"baseline"}).assign(
+        date=start.date().isoformat(), finish=np.nan))
+    inputs = pd.concat([p[["date","baseline","model","finish"]] for p in previous],
+                       ignore_index=True)
+    blend = list(adapt(inputs))[-1]
+    result["adaptive"] = blend.adaptive.to_numpy()
+    result["weight"] = blend.weight.to_numpy()
     result["podium"] = (sim <= 3).mean(axis=0)
     result["lo"], result["hi"] = np.quantile(sim, [.1, .9], axis=0, method="nearest")
     record = dict(start=start.isoformat(), issued=now.isoformat(), rnd=rnd, circuit=circuit,
@@ -86,7 +101,7 @@ def score(path, results, now):
     if set(results.driver) != set(picks.driver) or sorted(results.finish) != list(range(1,len(picks)+1)):
         raise ValueError("Reconcile changed entrants or incomplete results")
     joined = picks.merge(results, on="driver", validate="1:1")
-    errors = {k: float((joined[k]-joined.finish).abs().mean()) for k in ["grid","form","model"]}
+    errors = {k: float((joined[k]-joined.finish).abs().mean()) for k in ["grid","form","model","adaptive"]}
     errors["podium_brier"] = float(((joined.podium-(joined.finish<=3).astype(float))**2).mean())
     history = joined[FIELDS+["finish","status"]].assign(
         year=2027, date=start.date().isoformat(), rnd=record["rnd"], circuit=record["circuit"])
