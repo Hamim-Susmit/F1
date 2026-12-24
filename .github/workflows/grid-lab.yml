@@ -1,0 +1,46 @@
+name: Grid Lab
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '27 5 1 * *'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: replay
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:replay@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r backtest/requirements.txt
+      - if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python -m backtest.ingest
+      - run: python -m backtest.run
+      - run: python -m unittest backtest.test_lab
+      - run: python -m pip install playwright==1.56.0
+      - run: python -m backtest.browser_check
+      - run: python -m backtest.load
+      - run: python -m backtest.load
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grid-lab
+          path: |
+            docs/index.html
+            backtest/*.csv
+            backtest/metrics.json
+      - name: Flag source revisions for review
+        run: git diff --exit-code --stat -- backtest/races.csv

@@ -1,10 +1,60 @@
-# F1 2026 Prediction System
+# Grid Lab · Formula 1 forecasting
 
-## Overview
-This repository contains the data ingestion, model training, prediction API, and dashboard
-for the F1 2026 prediction system.
+**When should you trust the starting grid?** I tested four ways to rank a field across 71 Grands Prix. A model using recent form beat the grid in 2026, but lost to it in both earlier test seasons. The 2027 experiment records picks before each race so we can see whether that advantage lasts.
 
-## Test the API locally
+[Download the interactive replay](https://raw.githubusercontent.com/Hamim-Susmit/F1/main/docs/index.html) · [2027 race procedure](backtest/README.md#2027-race-weekend) · [Driver predictions](backtest/predictions.csv) · [Metrics](backtest/metrics.json) · [SQL](backtest/warehouse.sql)
+
+Save the HTML file and open it in a browser. Choose **Blind race replay**, set the weight you give the model, and reveal the result. The dashboard runs offline. It has no login or API dependencies.
+
+## How many positions did each method miss?
+
+Mean absolute error in finishing positions, averaged equally across races. Lower is better.
+
+| Test season | Races | Grid | Form | Full model | Adaptive blend |
+|---|---:|---:|---:|---:|---:|
+| 2024 | 24 | 2.896 | 2.930 | 2.930 | **2.846** |
+| 2025 | 24 | **3.344** | 3.399 | 3.386 | 3.365 |
+| 2026 | 23 | 3.530 | **3.344** | 3.399 | 3.407 |
+| All | 71 | 3.253 | 3.223 | 3.236 | **3.203** |
+
+- **2026** · Form reduced average error by 5.3% against grid order. The full model won 10 races, tied one and lost 12 on error. A few larger wins can outweigh more frequent small losses.
+- **Uncertainty** · Across all tests the full model gained 0.016 positions per driver. The paired 95% race bootstrap interval runs from −0.125 to +0.163. The evidence leaves room for either method to win.
+- **Podiums** · Replaying historical shocks on top of the grid produced a better overall Brier score (0.0666) than using full-model scores (0.0746). Lower means better probability forecasts.
+- **Feature audit** · Removing driver form improved full-model error in all three seasons. Constructor changes, retirements and correlated features complicate interpretation. This is a hypothesis for future testing.
+- **2027** · No live results yet. The blend was designed after examining earlier races. Its pooled score is exploratory. The prospective log tracks all four methods separately.
+
+### How much did one race matter?
+
+At Interlagos on 8 November 2026 the grid missed by 5.455 places and the full model by 3.273. That single race accounts for **73% of the net 2026 improvement**. With it excluded, the advantage falls from 0.130 to 0.037 positions. In Miami the same model lost by 0.818 positions. Use the replay to inspect both fields. This sensitivity check keeps the original trained models and removes one race only from scoring.
+
+| Comparison against grid | Mean gain | Paired 95% interval |
+|---|---:|---:|
+| 2026 form | +0.186 | −0.059 to +0.458 |
+| 2026 full | +0.130 | −0.103 to +0.395 |
+| All tests, adaptive | +0.049 | −0.029 to +0.133 |
+
+The intervals use the same race bootstrap as the dashboard. All include zero. Keep grid order as the benchmark for the next season.
+
+## Reproduce the study
+
+Use a dedicated Python 3.12 environment from the repository root.
+
+```bash
+python -m pip install -r backtest/requirements.txt
+python -m backtest.run
+python -m unittest backtest.test_lab
+python -m http.server 8080 --directory docs --bind 127.0.0.1
+```
+
+Visit [the local dashboard](http://127.0.0.1:8080). The snapshot contains 1,904 entries from 93 races in 2023–2026. The first 22 races supply initial training history. [Methods, source notes and limitations](backtest/README.md) explain what is known at prediction time.
+
+The [Grid Lab workflow](.github/workflows/grid-lab.yml) rebuilds the analysis, tests the dashboard and reloads PostgreSQL twice. Monthly and manual builds fetch fresh historical data and flag revisions for review. The original service below runs separately. Its trained artifacts are outside this evaluation.
+
+---
+
+## Original 2026 API and application
+
+### Test the API locally
 
 Use Python 3.11 in a fresh virtual environment. The tests use temporary SQLite data and mocked weather responses. They cover API behavior, feature extraction and input handling. They do not validate season predictions or deployment.
 
@@ -84,3 +134,4 @@ Environment variables (see `.env.example`):
 1. Create a feature branch.
 2. Run tests (`pytest`).
 3. Submit a pull request with a clear description of changes.
+
