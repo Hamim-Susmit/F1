@@ -33,6 +33,11 @@ jobs:
       - run: python -m backtest.history "$RUNNER_TEMP/history.sqlite"
       - run: python -m backtest.eras "$RUNNER_TEMP/history.sqlite"
       - run: python -m backtest.trends
+      - run: python -m pitlab.report "$RUNNER_TEMP/history.sqlite"
+      - run: python -m pitlab.factors
+      - run: python -m pitlab.explorer
+      - run: python -m unittest pitlab.test_study
+      - run: git diff --exit-code --stat -- pitlab/summary.csv pitlab/factors.csv
       - run: python -m unittest backtest.test_lab backtest.test_archive
       - run: git diff --exit-code --stat -- archive/yearly.csv archive/annual-picks.csv archive/events.csv archive/intervals.csv
       - run: python -m pip install playwright==1.56.0
@@ -45,6 +50,8 @@ jobs:
           path: |
             docs/index.html
             docs/seasons.html
+            docs/stops.html
+            pitlab/*.csv*
             archive/yearly.csv
             archive/intervals.csv
             backtest/*.csv

@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid Lab · Pit stop analysis</title>
+<style>
+*{box-sizing:border-box}body{background:#091321;color:#eff5ff;font:15px/1.55 system-ui;margin:auto;padding:3vw;max-width:1200px}h1{font-size:clamp(32px,4vw,56px);line-height:1.05;letter-spacing:-.04em;margin:30px 0 10px}small,p,label{color:#b7c6dd}b,header,.up{color:#63e6cf}.down{color:#ffad81}header{letter-spacing:.12em;font-weight:700}section,article{background:#111f32;border:1px solid #263c55;padding:16px;border-radius:12px;margin:10px 0;min-width:0}label{display:flex;flex-direction:column;gap:5px}button,select{font:inherit;background:#1b314d;color:#edf4ff;border:1px solid #405b7c;padding:8px;cursor:pointer;border-radius:6px;max-width:100%}button:hover,button.active{background:#63e6cf;color:#081524}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:10px}.flex{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center}
+strong{font-size:27px;display:block;margin:4px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid #2e4258}th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:#172b43}#detail{border-left:3px solid #63e6cf}h2{font-size:19px;margin:4px 0}.bar{height:6px;background:#76a8ea;margin:6px 0 12px}#list{max-height:460px;overflow:auto}small{display:block}
+</style>
+<header>GRID LAB / STRATEGY &nbsp; · &nbsp; 2011–2026</header>
+<h1>What changed after the stop?</h1>
+<p>Compare drivers with nearby rivals who stayed out. Positive pace gain means faster running. Positive cost means time still lost through the fifth lap after pitting.</p>
+<section id="filters" class="grid"></section>
+<div id="stats" class="grid"></div><small id="note">Opening local data…</small>
+<section id="detail" aria-live="polite"></section>
+<section><div class="flex"><h2 id="count"></h2><button id="reset">Reset filters</button></div><div id="list"></div>
+<div class="flex"><button id="prev">Previous</button><span id="pages"></span><button id="next">Next</button></div></section>
+<p>All times in seconds. Pace compares four laps before the stop with four after the out-lap. Control alerts cover ±8 minutes. A dash means no observation. Setup changes, damage and traffic can still influence these comparisons.</p>
+<script>
+const el=id=>document.getElementById(id), fmt=(x,d=2)=>x==null?'—':Number(x).toFixed(d);
+const esc=x=>String(x??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const pretty=x=>esc(x).replaceAll('_',' '), flag=x=>x==null?'unknown':x?'yes':'no';
+const median=(rs,k)=>{let a=rs.map(r=>r[k]).filter(Number.isFinite).sort((a,b)=>a-b);return a.length?(a[(a.length-1)>>1]+a[a.length>>1])/2:null};
+let rows,filtered,page=0;
+const options={year:'Season',kind:'Session',race:'Grand Prix',driver:'Driver',team:'Team',transition:'Tyres',sample:'Comparison'};
+function setup(){
+ for(let [key,label] of Object.entries(options)){
+ let vals=key==='sample'?['Balanced','Screened','Matched','All recorded']:[...new Set(rows.map(r=>r[key]).filter(x=>x!=null))].sort();
+ if(key==='year')vals.reverse();
+ el('filters').innerHTML+='<label>'+label+'<select id="'+key+'">'+(key==='sample'?'':'<option value="">All</option>')+vals.map(v=>'<option value="'+esc(v)+'">'+(key==='kind'?(v==='R'?'Race':'Sprint'):pretty(v))+'</option>').join('')+'</select></label>'}
+ for(let key in options)el(key).onchange=refresh;
+ el('reset').onclick=()=>{for(let k in options)el(k).selectedIndex=0;el('year').value='2026';el('kind').value='R';refresh()};
+ el('prev').onclick=()=>{page--;show()};el('next').onclick=()=>{page++;show()};el('reset').click();
+}
+function refresh(){
+ const group=el('sample').value;
+ filtered=rows.filter(r=>Object.keys(options).every(k=>k==='sample'||!el(k).value||String(r[k])===el(k).value));
+ let n=filtered.length;
+ filtered=filtered.filter(r=>group==='Balanced'?r.usable:group==='Screened'?r.screened:group==='Matched'?r.quality==='matched':true);
+ el('stats').innerHTML=[['Pace gain','pace_gain','s / lap'],['Six-lap cost','cost_6','s'],['Places gained','places_5','places'],['Stationary','stationary_s','s']].map(([title,key,unit])=>'<article><small>Median · '+title+'</small><strong>'+fmt(median(filtered,key))+'</strong>'+unit+' · '+filtered.filter(r=>r[key]!=null).length+' observations</article>').join('');
+ el('note').textContent=filtered.length+' of '+n+' visits. Matched requires 2–3 peers. Balanced also checks pre-stop pace and trend. Screened requires known tyres, dry readings and no nearby control or penalty alert.';
+ page=0;show()
+}
+function focusStop(r){
+ if(!r){el('detail').textContent='No stops match. Broaden the filters or choose All recorded.';return}
+ let card=(k,v)=>'<div><small>'+k+'</small>'+v+'</div>';
+ el('detail').innerHTML='<h2>'+r.year+' · '+esc(r.race)+' · '+pretty(r.driver)+' / lap '+r.lap+'</h2><p>'+pretty(r.team)+' · Car '+r.car+' · '+esc(r.transition)+' · '+esc(r.quality)+'</p><div class="grid">'+
+ card('Tyre age · off / on',fmt(r.old_age,0)+' / '+fmt(r.new_age,0)+' laps')+card('Lane / stationary',fmt(r.lane_s)+' / '+fmt(r.stationary_s)+' s')+
+ card('Pace · before / after',fmt(r.pre_s)+' / '+fmt(r.post_s)+' s')+card('Peer gain · cars '+esc(r.peer_cars),fmt(r.peer_gain)+' s / lap')+
+ card('Relative pace gain',fmt(r.pace_gain)+' s / lap')+card('Gain vs teammate',fmt(r.teammate_gain)+' s / lap')+card('Six-lap cost',fmt(r.cost_6)+' s')+
+ card('Position · before / after five',fmt(r.before,0)+' / '+fmt(r.places_5==null?null:r.before-r.places_5,0))+card('Track / rain',fmt(r.track_c,1)+' °C / '+flag(r.rain))+
+ card('Control / penalty alert',flag(r.control_alert)+' / '+flag(r.penalty_notice))+card('Reported finish / status',fmt(r.finish,0)+' / '+esc(r.status))+'</div>';
+}
+function show(){
+ const a=filtered.slice(page*50,page*50+50);
+ el('count').textContent=filtered.length+' visits · select a driver to inspect';
+ el('list').innerHTML='<table><thead><tr>'+['Driver','Year','Event','Lap','Tyres','Gain / lap','Cost','Places'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+a.map(r=>'<tr><td><button>'+pretty(r.driver)+'</button></td><td>'+r.year+'</td><td>'+esc(r.race)+' '+r.kind+'</td><td>'+r.lap+'</td><td>'+esc(r.transition)+'</td><td class="'+(r.pace_gain>=0?'up':'down')+'">'+fmt(r.pace_gain)+'</td><td>'+fmt(r.cost_6)+'</td><td>'+fmt(r.places_5,0)+'</td></tr>').join('')+'</tbody></table>';
+ const buttons=document.querySelectorAll('tbody button');
+ buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(v=>v.classList.remove('active'));b.classList.add('active');focusStop(a[i])});
+ if(a.length)buttons[0].click();else focusStop(null);
+ el('prev').disabled=page===0;el('next').disabled=(page+1)*50>=filtered.length;el('pages').textContent=(page+1)+' / '+Math.max(1,Math.ceil(filtered.length/50));el('list').scrollTop=0;
+}
+(async()=>{try{
+ const bytes=Uint8Array.from(atob('PAYLOAD'),c=>c.charCodeAt(0));
+ const v=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+ rows=v.data.map(a=>Object.fromEntries(v.columns.map((k,i)=>[k,a[i]]))).reverse();
+ setup()
+}catch(err){el('note').textContent='Use a current browser that supports gzip decompression.';throw err}})();
+</script></html>

@@ -13,6 +13,7 @@ from urllib.request import Request, urlopen
 import numpy as np
 import pandas as pd
 
+from pitlab.live import analyze
 from .live_features import predict_seasonal
 from .history import historic_podium
 from .ingest import OPEN, SOURCE
@@ -275,6 +276,16 @@ def run(now, read=get, root=ROOT, clock=utc):
                                    ["laps","pit","stints","race_control","weather","drivers"]}
                         if details["laps"]:
                             save(folder/"details.json",details)
+                    if (folder/"details.json").exists() and not (folder/"pit-study.json").exists():
+                        details = json.loads((folder/"details.json").read_text())
+                        if details["pit"]:
+                            updates = read("position",session_key=key)
+                            if not updates:
+                                raise ValueError("Position updates pending")
+                            score = json.loads((folder/"score.json").read_text())
+                            report = analyze(event,details,updates,score["results"])
+                            report["positions"] = updates
+                            save(folder/"pit-study.json",report)
             except (OSError,ValueError,KeyError,TypeError) as exc:
                 failures.append(f"{key}: {exc}")
     if failures:
