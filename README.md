@@ -1,5 +1,7 @@
 # Grid Lab · Formula 1 forecasting
 
+[Eight-phase roadmap and validation checklist](IDEA.md)
+
 **Does more data make a better race prediction?** Grid Lab preserves 77 seasons of Formula 1 records and tests that question one year at a time.
 
 [Explore 76 annual tests](https://raw.githubusercontent.com/Hamim-Susmit/F1/main/docs/seasons.html) · [Browse 1,172 races](archive/events.csv) · [Archive and methods](archive/README.md) · [Race clock](https://github.com/Hamim-Susmit/F1/actions/workflows/race-clock.yml)
