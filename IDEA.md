@@ -2,7 +2,7 @@
 
 **Goal** — Find out which information improves F1 forecasts, when it becomes useful and how often the system can deliver a prediction before the start.
 
-**Next task** — Phase 2. Compare driver and team metrics across a wet race, a dry race and a Sprint. Keep the [Phase 1 replay and provider limitations](engineering/README.md) as the reference.
+**Next task** — Phase 2. Verify stint boundaries and tyre ages, align flag and safety-car windows with timed laps, then rerun [driver and constructor comparisons](intelligence/README.md) with and without those windows.
 
 This plan starts from [the December 2026 implementation](https://github.com/Hamim-Susmit/F1/tree/5b2b5f6853c4f69ad1205ee9a0972ed9d224ff4a). Checked items link to existing evidence. Open items are proposals. When a test fails, record the failure and keep its task open. A research question can close with a negative result.
 
@@ -38,6 +38,7 @@ Work through 1–4 in order. Start infrastructure testing alongside Phase 1. Kee
 ## Phase 2 — Motorsport intelligence
 
 - [x] Measure [relative pace, teammate comparisons, time cost and position changes](pitlab/README.md) around pit visits. Preserve excluded visits and missing measurements.
+- [x] Compare [qualifying, starts, paired pace, field pace and service variability](intelligence/README.md) across 93 Grands Prix and 24 Sprints with explicit missing data and a sensitivity check.
 - [ ] **Drivers** — Measure qualifying consistency, first-lap gains, overtaking opportunities and success, wet-weather pace, tyre management and development over time. Define pressure using observable gaps, laps remaining and nearby rivals. Separate passes from pit cycles, retirements and penalties.
 - [ ] **Constructors** — Estimate circuit-specific competitiveness, development trends, mechanical failures, engine reliability, pit crew variability and strategy outcomes. Record documented upgrades by car and date. Separate driver changes and manufacturer changes.
 - [ ] **Race conditions** — Compare sectors, clean air versus traffic, stint age, degradation, estimated fuel effects, weather transitions, safety cars and red flags. Report the assumed fuel range and test sensitivity. Leave private setup changes unknown without evidence.

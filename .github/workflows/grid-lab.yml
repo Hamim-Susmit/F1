@@ -40,6 +40,11 @@ jobs:
       - run: python -m backtest.eras "$RUNNER_TEMP/history.sqlite"
       - run: python -m backtest.trends
       - run: python -m pitlab.report "$RUNNER_TEMP/history.sqlite"
+      - name: Replay driver and constructor comparisons
+        run: |
+          python -m intelligence.report "$RUNNER_TEMP/history.sqlite"
+          python -m unittest intelligence.test_report
+          git diff --exit-code --stat -- intelligence/*.csv
       - run: python -m pitlab.factors
       - run: python -m pitlab.explorer
       - run: python -m unittest pitlab.test_study
