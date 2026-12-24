@@ -1,6 +1,6 @@
 # Grid Lab · Formula 1 forecasting
 
-[Eight-phase roadmap and validation checklist](IDEA.md)
+[Eight-phase roadmap and validation checklist](IDEA.md) · [Phase 1 data engineering and outage report](engineering/README.md)
 
 **Does more data make a better race prediction?** Grid Lab preserves 77 seasons of Formula 1 records and tests that question one year at a time.
 
@@ -158,4 +158,3 @@ Environment variables (see `.env.example`):
 1. Create a feature branch.
 2. Run tests (`pytest`).
 3. Submit a pull request with a clear description of changes.
-

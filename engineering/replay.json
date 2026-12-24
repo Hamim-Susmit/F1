@@ -1,0 +1,101 @@
+{
+  "counts": {
+    "control": 449,
+    "documents": 3,
+    "entries": 110,
+    "forecasts": 22,
+    "laps": 3026,
+    "penalties": 1,
+    "regional": 144,
+    "results": 110,
+    "sessions": 5,
+    "stints": 451,
+    "stops": 429,
+    "weather": 478
+  },
+  "fastf1": "unavailable",
+  "link_states": {
+    "linked": 28149,
+    "unresolved": 260
+  },
+  "outage": {
+    "F1DB": "missing reviewed layout and entry list",
+    "FIA": "no rulings",
+    "FastF1": "OpenF1 timing only",
+    "Jolpica": "F1DB + OpenF1",
+    "Open-Meteo": "track sensors only",
+    "OpenF1": "missing complete weekend timing"
+  },
+  "quarantined": {
+    "conflict": "classification mismatch",
+    "duplicate": "duplicate or absent key (6, 1)",
+    "partial": "partial grid",
+    "range": "range or type",
+    "schema": "'duration_sector_1'",
+    "timestamp": "calendar timestamp conflict",
+    "unit": "weather units"
+  },
+  "revision": "4d83760fe76383e4ac18723dc2fdc22278e9f315744fa0a4c0a80aea64a72acf",
+  "session_checks": {
+    "2026-23-free_practice_1": {
+      "car_total": 794,
+      "control": 52,
+      "entries": 22,
+      "lap_ms": 78822374,
+      "laps": 533,
+      "laps_completed": 533,
+      "results": 22,
+      "stints": 103,
+      "stops": 103,
+      "weather": 79
+    },
+    "2026-23-free_practice_2": {
+      "car_total": 718,
+      "control": 119,
+      "entries": 22,
+      "lap_ms": 80361360,
+      "laps": 635,
+      "laps_completed": 635,
+      "results": 22,
+      "stints": 95,
+      "stops": 95,
+      "weather": 84
+    },
+    "2026-23-free_practice_3": {
+      "car_total": 718,
+      "control": 65,
+      "entries": 22,
+      "lap_ms": 58342880,
+      "laps": 396,
+      "laps_completed": 396,
+      "results": 22,
+      "stints": 91,
+      "stops": 91,
+      "weather": 82
+    },
+    "2026-23-qualifying": {
+      "car_total": 718,
+      "control": 50,
+      "entries": 22,
+      "lap_ms": 57801401,
+      "laps": 305,
+      "laps_completed": 305,
+      "results": 22,
+      "stints": 104,
+      "stops": 104,
+      "weather": 82
+    },
+    "2026-23-race": {
+      "car_total": 718,
+      "control": 163,
+      "entries": 22,
+      "lap_ms": 106068081,
+      "laps": 1157,
+      "laps_completed": 1154,
+      "results": 22,
+      "stints": 58,
+      "stops": 36,
+      "weather": 151
+    }
+  }
+}
