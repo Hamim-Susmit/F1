@@ -1,5 +1,17 @@
 # Grid Lab · Formula 1 forecasting
 
+**Does more data make a better race prediction?** Grid Lab preserves 77 seasons of Formula 1 records and tests that question one year at a time.
+
+[Explore 76 annual tests](https://raw.githubusercontent.com/Hamim-Susmit/F1/main/docs/seasons.html) · [Browse 1,172 races](archive/events.csv) · [Archive and methods](archive/README.md) · [Race clock](https://github.com/Hamim-Susmit/F1/actions/workflows/race-clock.yml)
+
+Save the explorer as HTML to use it offline. Select a year and switch between overall improvement and the contribution of lap data.
+
+- **1951–2026** · The richer model beat grid order in 58 of 76 seasons. Each test year trains on earlier seasons only.
+- **2026** · Grid MAE was 3.369 positions. The richer model scored 3.108, a gain of 0.261 positions per entry (95% paired interval 0.015 to 0.562). Adding lap features alone contributed 0.036 positions, with an interval spanning zero.
+- **2027 onward** · A scheduled workflow checks for Grands Prix and Sprints, records pre-race forecasts, and scores them after results arrive. Publication depends on data and runner availability. No 2027 predictions have been scored yet.
+
+## Separate modern replay · 2023–2026
+
 **When should you trust the starting grid?** I tested four ways to rank a field across 71 Grands Prix. A model using recent form beat the grid in 2026, but lost to it in both earlier test seasons. The 2027 experiment records picks before each race so we can see whether that advantage lasts.
 
 [Download the interactive replay](https://raw.githubusercontent.com/Hamim-Susmit/F1/main/docs/index.html) · [2027 race procedure](backtest/README.md#2027-race-weekend) · [Driver predictions](backtest/predictions.csv) · [Metrics](backtest/metrics.json) · [SQL](backtest/warehouse.sql)
