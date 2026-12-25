@@ -18,6 +18,8 @@ Save the explorer as HTML to use it offline. Select a year and switch between ov
 
 [Retirement risk and driver effects](reliability/README.md) · In 2026 the annual model estimated 12.8% retirements against 17.9% observed. Updating after earlier rounds raised the estimate to 15.6%. Adding driver effects to the team model did not improve average finishing-order accuracy.
 
+[Monte Carlo race simulation](simulation/README.md) · In 710,000 simulated races, driver-specific retirement risk produced 3.204 positions of mean absolute error against 3.236 for the forest. A common retirement rate scored 3.177. The small differences remain uncertain across races.
+
 ## What changed after a pit stop?
 
 [Interactive pit stop explorer](https://raw.githubusercontent.com/Hamim-Susmit/F1/main/docs/stops.html) · [Methods and source coverage](pitlab/README.md) · [Team and driver comparisons](pitlab/summary.csv) · [Adjusted estimates](pitlab/factors.csv)
