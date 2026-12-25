@@ -16,6 +16,8 @@ Save the explorer as HTML to use it offline. Select a year and switch between ov
 
 [Phase 3 model comparison](comparison/README.md) · Across 71 Grands Prix in 2024–26, ridge regression had the lowest mean absolute error at 3.144 positions. Its gain over the forest was 0.092, below the required 0.10. No model qualified for promotion. This comparison uses the modern dataset separately from the 76 annual tests.
 
+[Retirement risk and driver effects](reliability/README.md) · In 2026 the annual model estimated 12.8% retirements against 17.9% observed. Updating after earlier rounds raised the estimate to 15.6%. Adding driver effects to the team model did not improve average finishing-order accuracy.
+
 ## What changed after a pit stop?
 
 [Interactive pit stop explorer](https://raw.githubusercontent.com/Hamim-Susmit/F1/main/docs/stops.html) · [Methods and source coverage](pitlab/README.md) · [Team and driver comparisons](pitlab/summary.csv) · [Adjusted estimates](pitlab/factors.csv)

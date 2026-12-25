@@ -2,7 +2,7 @@
 
 **Goal** — Find out which information improves F1 forecasts, when it becomes useful and how often the system can deliver a prediction before the start.
 
-**Next task** — Phase 3. Build and validate retirement probabilities and hierarchical driver and team estimates against the [frozen benchmark](comparison/README.md). Keep the current model in service.
+**Next task** — Phase 3. Test joint race simulations against the [current benchmark](comparison/README.md). Check that adding simulated retirements does not count failures twice in historical finish-order shocks.
 
 **Open Phase 2 work** — Verify stint boundaries and tyre ages, align flag and safety-car windows with timed laps, then rerun [driver and constructor comparisons](intelligence/README.md) with and without those windows.
 
@@ -56,7 +56,8 @@ Work through 1–4 in order. Start infrastructure testing alongside Phase 1. Kee
 - [x] Run the [modern model screen](comparison/README.md) with ridge, boosting, ranking, Elo, grid, form and forest. Check outcome leakage, calibration, paired uncertainty, weather removal and unseen circuits. No challenger passed.
 
 - [x] Establish [76 next-season tests](archive/intervals.csv), [modern forest and adaptive comparisons](backtest/metrics.json), empirical simulations and race-level uncertainty.
-- [ ] Extend the screen to hierarchical Bayesian driver and team estimates, survival models for retirements, Monte Carlo simulation and adaptive combinations.
+- [x] Test [Bayesian driver and constructor estimates and competing retirement risks](reliability/README.md), including an exploratory in-season update. Retain the existing forecast.
+- [ ] Extend the screen to joint Monte Carlo simulation and adaptive model combinations.
 - [ ] Use rolling season splits, regulation-era tests, unseen-circuit holdouts and feature removal. Tune only on earlier folds. Use identical entrants, cutoffs and targets for paired comparisons. Keep the annual and modern studies separate.
 - [ ] Report race-weighted finishing-position MAE, ranking accuracy, podium Brier score and calibration, retirement risk and interval coverage. Show missing predictions, paired race bootstrap intervals, multiple-testing adjustments and performance drift by era.
 - [ ] Test leakage by changing current and future outcomes and checking that prior forecasts remain identical. Exclude full-race and post-race features from all earlier stages.
