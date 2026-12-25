@@ -12,6 +12,10 @@ Save the explorer as HTML to use it offline. Select a year and switch between ov
 - **2026** · Grid MAE was 3.369 positions. The richer model scored 3.108, a gain of 0.261 positions per entry (95% paired interval 0.015 to 0.562). Adding lap features alone contributed 0.036 positions, with an interval spanning zero.
 - **2027 onward** · A scheduled workflow checks for Grands Prix and Sprints, records pre-race forecasts, and scores them after results arrive. Publication depends on data and runner availability. No 2027 predictions have been scored yet.
 
+## Should the race model change?
+
+[Phase 3 model comparison](comparison/README.md) · Across 71 Grands Prix in 2024–26, ridge regression had the lowest mean absolute error at 3.144 positions. Its gain over the forest was 0.092, below the required 0.10. No model qualified for promotion. This comparison uses the modern dataset separately from the 76 annual tests.
+
 ## What changed after a pit stop?
 
 [Interactive pit stop explorer](https://raw.githubusercontent.com/Hamim-Susmit/F1/main/docs/stops.html) · [Methods and source coverage](pitlab/README.md) · [Team and driver comparisons](pitlab/summary.csv) · [Adjusted estimates](pitlab/factors.csv)
