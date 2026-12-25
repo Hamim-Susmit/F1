@@ -46,6 +46,9 @@ jobs:
           python -m comparison.study
           python -m unittest comparison.test_study
           git diff --exit-code --stat -- comparison/*.csv
+          python -m reliability.models
+          python -m unittest reliability.test_models
+          git diff --exit-code --stat -- reliability/*.csv
       - run: python -m backtest.eras "$RUNNER_TEMP/history.sqlite"
       - run: python -m backtest.trends
       - run: python -m pitlab.report "$RUNNER_TEMP/history.sqlite"
@@ -77,6 +80,7 @@ jobs:
             archive/yearly.csv
             archive/intervals.csv
             comparison/*.csv
+            reliability/*.csv
             backtest/*.csv
             backtest/metrics.json
       - name: Flag source revisions for review
