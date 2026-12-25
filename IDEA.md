@@ -2,7 +2,7 @@
 
 **Goal** — Find out which information improves F1 forecasts, when it becomes useful and how often the system can deliver a prediction before the start.
 
-**Next task** — Phase 3. Test joint race simulations against the [current benchmark](comparison/README.md). Check that adding simulated retirements does not count failures twice in historical finish-order shocks.
+**Next task** — Phase 3. Compare adaptive combinations with fixed weights on identical fields. Update weights only after each completed race. Evaluate podium calibration separately from finishing order.
 
 **Open Phase 2 work** — Verify stint boundaries and tyre ages, align flag and safety-car windows with timed laps, then rerun [driver and constructor comparisons](intelligence/README.md) with and without those windows.
 
@@ -57,7 +57,8 @@ Work through 1–4 in order. Start infrastructure testing alongside Phase 1. Kee
 
 - [x] Establish [76 next-season tests](archive/intervals.csv), [modern forest and adaptive comparisons](backtest/metrics.json), empirical simulations and race-level uncertainty.
 - [x] Test [Bayesian driver and constructor estimates and competing retirement risks](reliability/README.md), including an exploratory in-season update. Retain the existing forecast.
-- [ ] Extend the screen to joint Monte Carlo simulation and adaptive model combinations.
+- [x] Run [joint Monte Carlo forecasts](simulation/README.md) and compare individual, common and zero retirement risks. No promotion.
+- [ ] Test adaptive model combinations against fixed weights.
 - [ ] Use rolling season splits, regulation-era tests, unseen-circuit holdouts and feature removal. Tune only on earlier folds. Use identical entrants, cutoffs and targets for paired comparisons. Keep the annual and modern studies separate.
 - [ ] Report race-weighted finishing-position MAE, ranking accuracy, podium Brier score and calibration, retirement risk and interval coverage. Show missing predictions, paired race bootstrap intervals, multiple-testing adjustments and performance drift by era.
 - [ ] Test leakage by changing current and future outcomes and checking that prior forecasts remain identical. Exclude full-race and post-race features from all earlier stages.
